@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lyra Well-Being · Idul Fitri</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --gold:#C9922A;--gold-light:#F0C96A;--gold-pale:#FFF8E7;
+  --green-deep:#1A4D2E;--green-mid:#2D7A4F;--green-pale:#E8F5EE;
+  --cream:#FDFAF3;--white:#FFFFFF;
+  --text-dark:#1A2E1F;--text-mid:#3D5A45;--text-soft:#6B8A72;
+  --shadow:0 4px 24px rgba(26,77,46,0.10);
+  --r:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:16px;}
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:var(--cream);
+  color:var(--text-dark);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* BG */
+.bg-decor{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.bg-decor::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 50% at 15% 10%,rgba(201,146,42,0.07) 0%,transparent 55%),
+             radial-gradient(ellipse 60% 60% at 85% 90%,rgba(45,122,79,0.07) 0%,transparent 55%);}
+.orn{position:fixed;pointer-events:none;z-index:0;opacity:0.08;font-size:clamp(50px,10vw,90px);}
+.orn-1{top:3%;right:2%;animation:floatY 6s ease-in-out infinite;}
+.orn-2{bottom:8%;left:1%;animation:floatY 8s ease-in-out infinite reverse;}
+.orn-3{bottom:1%;right:3%;animation:floatY 7s ease-in-out infinite 2s;}
+
+/* iOS SAFARI FIXES */
+input,button,select,textarea{-webkit-appearance:none;appearance:none;}
+button{-webkit-tap-highlight-color:transparent;cursor:pointer;}
+* {-webkit-box-sizing:border-box;}
+body{-webkit-overflow-scrolling:touch;}
+
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+
+/* WRAPPER */
+.wrapper{
+  position:relative;z-index:1;
+  width:100%;max-width:640px;
+  margin:0 auto;
+  padding:28px 16px 72px;
+}
+
+/* HEADER */
+.site-header{text-align:center;margin-bottom:24px;}
+.bismillah{font-family:'Amiri',serif;font-size:clamp(1.1rem,4vw,1.5rem);color:var(--gold);letter-spacing:2px;margin-bottom:6px;}
+.site-header h1{font-size:clamp(0.65rem,2.5vw,0.85rem);font-weight:600;color:var(--text-soft);letter-spacing:3px;text-transform:uppercase;}
+
+/* CARD */
+.card{
+  background:var(--white);
+  border-radius:var(--r);
+  padding:clamp(20px,5vw,36px);
+  box-shadow:var(--shadow);
+  border:1px solid rgba(201,146,42,0.12);
+  position:relative;overflow:hidden;
+  width:100%;
+}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--green-deep),var(--gold),var(--green-mid));}
+
+/* PROGRESS */
+.progress-wrap{margin-bottom:24px;}
+.progress-label{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-soft);font-weight:600;margin-bottom:7px;}
+.progress-bar-bg{height:5px;background:var(--green-pale);border-radius:99px;overflow:hidden;}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--green-mid),var(--gold));border-radius:99px;transition:width 0.5s cubic-bezier(.4,0,.2,1);}
+
+/* SECTION BADGE */
+.section-badge{display:inline-flex;align-items:center;gap:5px;background:var(--green-pale);color:var(--green-deep);font-size:0.65rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:4px 11px;border-radius:99px;margin-bottom:14px;border:1px solid rgba(45,122,79,0.2);}
+
+/* QUESTION */
+.q-num{font-size:0.7rem;color:var(--gold);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+.q-text{font-size:clamp(0.95rem,3.5vw,1.08rem);font-weight:600;color:var(--text-dark);line-height:1.6;margin-bottom:22px;}
+
+/* OPTIONS */
+.options-wrap{display:flex;flex-direction:column;gap:9px;margin-bottom:24px;}
+.opt-btn{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 15px;
+  border:1.5px solid rgba(201,146,42,0.2);
+  border-radius:12px;
+  background:var(--cream);
+  cursor:pointer;
+  transition:border-color .15s,background .15s,transform .15s;
+  text-align:left;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  width:100%;
+  -webkit-appearance:none;
+  touch-action:manipulation;
+}
+.opt-btn:active{transform:scale(0.98);}
+.opt-btn.selected{border-color:var(--green-mid);background:var(--green-pale);box-shadow:0 0 0 2px rgba(45,122,79,0.12);}
+.opt-dot{width:18px;height:18px;border-radius:50%;border:2px solid rgba(201,146,42,0.4);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.opt-btn.selected .opt-dot{border-color:var(--green-mid);background:var(--green-mid);}
+.opt-btn.selected .opt-dot::after{content:'';width:7px;height:7px;border-radius:50%;background:white;}
+.opt-label{font-size:clamp(0.82rem,3vw,0.9rem);color:var(--text-dark);font-weight:500;flex:1;line-height:1.4;}
+.opt-val{font-size:0.72rem;color:var(--text-soft);font-weight:700;background:rgba(201,146,42,0.1);padding:2px 7px;border-radius:99px;flex-shrink:0;}
+.opt-btn.selected .opt-val{background:rgba(45,122,79,0.15);color:var(--green-deep);}
+
+/* NAV */
+.nav-wrap{display:flex;gap:10px;justify-content:flex-end;}
+.btn-back{padding:11px 20px;border:1.5px solid rgba(201,146,42,0.3);border-radius:10px;background:transparent;color:var(--text-soft);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.85rem;font-weight:600;cursor:pointer;touch-action:manipulation;}
+.btn-next{padding:11px 26px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--green-deep),var(--green-mid));color:white;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;box-shadow:0 3px 12px rgba(26,77,46,0.28);touch-action:manipulation;}
+.btn-next:disabled{opacity:0.4;cursor:not-allowed;}
+
+/* INTRO */
+.intro-section{text-align:center;}
+.intro-icon{font-size:clamp(2.5rem,8vw,3.5rem);display:block;margin-bottom:14px;animation:floatY 4s ease-in-out infinite;}
+.intro-title{font-family:'Amiri',serif;font-size:clamp(1.5rem,5vw,2rem);color:var(--green-deep);margin-bottom:8px;line-height:1.3;}
+.intro-sub{font-size:clamp(0.82rem,3vw,0.95rem);color:var(--text-soft);margin-bottom:20px;line-height:1.7;}
+.intro-probing{background:linear-gradient(135deg,var(--gold-pale),var(--green-pale));border-left:3px solid var(--gold);border-radius:10px;padding:15px 16px;font-size:clamp(0.82rem,3vw,0.93rem);color:var(--text-mid);line-height:1.75;text-align:left;margin-bottom:22px;font-style:italic;}
+.intro-meta{font-size:clamp(0.75rem,2.5vw,0.82rem);color:var(--text-soft);margin-bottom:20px;line-height:1.8;}
+.btn-start{padding:14px 36px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--gold),#E0A020);color:white;font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(0.9rem,3.5vw,1rem);font-weight:700;cursor:pointer;box-shadow:0 4px 18px rgba(201,146,42,0.3);touch-action:manipulation;}
+
+/* RESULT */
+.result-section{text-align:center;}
+.result-title{font-family:'Amiri',serif;font-size:clamp(1.4rem,5vw,1.8rem);color:var(--green-deep);margin-bottom:5px;}
+.result-sub{font-size:0.82rem;color:var(--text-soft);margin-bottom:22px;}
+
+.scores-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.sc{background:var(--cream);border-radius:12px;padding:14px 8px;border:1px solid rgba(201,146,42,0.18);text-align:center;}
+.sc-label{font-size:0.62rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-soft);margin-bottom:4px;}
+.sc-val{font-size:clamp(1.5rem,5vw,1.9rem);font-weight:800;color:var(--green-deep);line-height:1;margin-bottom:3px;}
+.sc-max{font-size:0.65rem;color:var(--text-soft);}
+
+.level-badge{display:inline-flex;align-items:center;gap:7px;padding:9px 20px;border-radius:99px;font-weight:700;font-size:clamp(0.82rem,3vw,0.95rem);margin-bottom:18px;}
+.lv-rendah{background:#FFF3CD;color:#856404;border:1.5px solid #FFE08A;}
+.lv-sedang{background:#D1ECF1;color:#0C5460;border:1.5px solid #BEE5EB;}
+.lv-tinggi{background:var(--green-pale);color:var(--green-deep);border:1.5px solid rgba(45,122,79,0.3);}
+
+.affirm-box{background:linear-gradient(135deg,rgba(45,122,79,0.06),rgba(201,146,42,0.06));border-radius:12px;padding:18px 20px;text-align:left;margin-bottom:20px;border:1px solid rgba(201,146,42,0.14);}
+.affirm-lbl{font-size:0.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.affirm-text{font-size:clamp(0.82rem,3vw,0.92rem);color:var(--text-mid);line-height:1.8;font-style:italic;}
+
+/* LYRA BOX */
+.lyra-box{background:linear-gradient(150deg,#0a1628,#1a3a5c,#0d2b1a);border-radius:16px;padding:clamp(20px,5vw,28px);color:white;text-align:left;margin-bottom:20px;position:relative;overflow:hidden;border:1px solid rgba(240,201,106,0.18);}
+.lyra-stars{position:absolute;inset:0;pointer-events:none;}
+.lyra-star{position:absolute;border-radius:50%;background:white;animation:twStar 2s ease-in-out infinite;}
+@keyframes twStar{0%,100%{opacity:.12}50%{opacity:.8}}
+.lyra-hdr{display:flex;align-items:center;gap:11px;margin-bottom:16px;}
+.lyra-ava{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#E0A020);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;animation:glow 3s ease-in-out infinite;}
+@keyframes glow{0%,100%{box-shadow:0 0 10px rgba(201,146,42,0.4)}50%{box-shadow:0 0 22px rgba(201,146,42,0.85)}}
+.lyra-name-lbl{font-size:0.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold-light);}
+.lyra-theme-lbl{font-size:0.65rem;color:rgba(255,255,255,0.45);margin-top:2px;}
+.lyra-intro{color:var(--gold-light);font-weight:700;font-size:clamp(0.88rem,3.5vw,1rem);display:block;margin-bottom:11px;}
+.lyra-body{font-size:clamp(0.8rem,3vw,0.88rem);line-height:1.85;color:rgba(255,255,255,0.87);position:relative;z-index:1;}
+.lyra-body p{margin-bottom:10px;}
+.lyra-quote{background:rgba(255,255,255,0.06);border-left:3px solid var(--gold-light);border-radius:0 8px 8px 0;padding:11px 14px;margin:12px 0;font-style:italic;font-size:clamp(0.76rem,2.8vw,0.84rem);color:rgba(255,255,255,0.75);}
+.lyra-footer{border-top:1px solid rgba(240,201,106,0.18);margin-top:16px;padding-top:13px;text-align:center;}
+.lyra-greet{font-family:'Amiri',serif;font-size:clamp(1.05rem,4vw,1.25rem);color:var(--gold-light);display:block;margin-bottom:4px;}
+.lyra-sub{font-size:clamp(0.72rem,2.5vw,0.8rem);color:rgba(255,255,255,0.55);}
+.lyra-emoji{font-size:1.2rem;letter-spacing:6px;margin-top:10px;}
+
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--gold);font-size:0.9rem;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(201,146,42,0.28),transparent);}
+
+/* DOWNLOADS */
+.dl-section{margin-bottom:14px;}
+.dl-title{font-size:0.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text-soft);margin-bottom:10px;text-align:center;}
+.dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.btn-dl{display:flex;align-items:center;gap:9px;padding:13px 14px;border-radius:12px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(0.78rem,3vw,0.85rem);font-weight:600;border:none;text-align:left;touch-action:manipulation;width:100%;}
+.btn-dl-pdf{background:linear-gradient(135deg,#A02818,#D93025);color:white;box-shadow:0 3px 12px rgba(160,40,24,0.28);}
+.btn-dl-xls{background:linear-gradient(135deg,#1A6B3A,#25A055);color:white;box-shadow:0 3px 12px rgba(37,160,85,0.28);}
+.btn-dl-ico{font-size:1.4rem;flex-shrink:0;}
+.btn-dl-lbl{font-size:clamp(0.78rem,3vw,0.82rem);font-weight:700;display:block;}
+.btn-dl-sub{font-size:0.65rem;opacity:0.78;margin-top:1px;display:block;}
+
+.btn-restart{padding:11px 24px;border:1.5px solid var(--green-mid);border-radius:10px;background:transparent;color:var(--green-mid);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.85rem;font-weight:600;cursor:pointer;width:100%;margin-top:8px;touch-action:manipulation;}
+
+/* FOOTER */
+.site-footer{text-align:center;margin-top:28px;font-size:clamp(0.64rem,2.2vw,0.72rem);color:var(--text-soft);line-height:1.8;}
+.site-footer strong{color:var(--text-mid);}
+
+/* LOADING */
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+.loading-overlay.active{display:flex;}
+.loading-spinner{width:44px;height:44px;border:4px solid rgba(255,255,255,0.2);border-top-color:var(--gold-light);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{color:white;font-size:0.88rem;font-weight:600;}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+.animate-in{animation:slideIn .35s ease both;}
+
+/* MOBILE SPECIFIC */
+@media(max-width:480px){
+  .wrapper{padding:20px 12px 64px;}
+  .card{padding:20px 16px;}
+  .nav-wrap{flex-direction:row;}
+  .btn-back,.btn-next{flex:1;text-align:center;padding:12px 10px;}
+  .dl-grid{grid-template-columns:1fr;}
+  .scores-grid{gap:8px;}
+  .lyra-box{padding:18px 14px;}
+}
+</style>
+</head>
+<body>
+<div class="bg-decor"></div>
+<div class="orn orn-1">🪔</div>
+<div class="orn orn-2">☽</div>
+<div class="orn orn-3">🕌</div>
+
+<div class="loading-overlay" id="lov">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="ltxt">Sedang memproses...</div>
+</div>
+
+<div class="wrapper">
+  <div class="site-header">
+    <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+    <h1>Lyra Well-Being &middot; Idul Fitri</h1>
+  </div>
+  <div class="card animate-in" id="card"></div>
+  <div class="site-footer">
+    <strong>Instrumen diadaptasi dari:</strong><br>
+    Diener et al. (1985) &ndash; <em>SWLS</em> &nbsp;&middot;&nbsp;
+    Diener et al. (2010) &ndash; <em>SPANE</em> &nbsp;&middot;&nbsp;
+    Diener et al. (2010) &ndash; <em>Flourishing Scale</em><br><br>
+    Bersifat informatif, bukan diagnosis klinis.
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const SI=[
+  {id:'s1',text:'Dalam empat minggu terakhir, saya merasa <strong>positif</strong> dalam menjalani hari-hari saya.',r:false},
+  {id:'s2',text:'Dalam empat minggu terakhir, saya merasa <strong>baik</strong> secara keseluruhan.',r:false},
+  {id:'s3',text:'Dalam empat minggu terakhir, saya merasakan suasana hati yang <strong>menyenangkan</strong>.',r:false},
+  {id:'s4',text:'Dalam empat minggu terakhir, saya merasa <strong>bahagia</strong>.',r:false},
+  {id:'s5',text:'Dalam empat minggu terakhir, saya merasakan <strong>kegembiraan</strong> dalam aktivitas saya.',r:false},
+  {id:'s6',text:'Dalam empat minggu terakhir, saya merasa <strong>puas dan tenteram</strong>.',r:false},
+  {id:'s7',text:'Dalam empat minggu terakhir, saya merasa <strong>negatif</strong> dalam menyikapi keadaan.',r:true},
+  {id:'s8',text:'Dalam empat minggu terakhir, saya merasa <strong>buruk</strong> tentang diri saya.',r:true},
+  {id:'s9',text:'Dalam empat minggu terakhir, saya merasakan suasana yang <strong>tidak menyenangkan</strong>.',r:true},
+  {id:'s10',text:'Dalam empat minggu terakhir, saya merasa <strong>sedih</strong>.',r:true},
+  {id:'s11',text:'Dalam empat minggu terakhir, saya merasa <strong>takut atau cemas</strong>.',r:true},
+  {id:'s12',text:'Dalam empat minggu terakhir, saya merasa <strong>marah atau kesal</strong>.',r:true},
+];
+const SS=[{v:1,l:'Sangat Jarang / Tidak Pernah'},{v:2,l:'Jarang'},{v:3,l:'Kadang-kadang'},{v:4,l:'Sering'},{v:5,l:'Sangat Sering / Selalu'}];
+const WI=[
+  {id:'w1',text:'Dalam banyak hal, kehidupan saya mendekati <strong>ideal</strong> yang saya impikan.'},
+  {id:'w2',text:'<strong>Kondisi kehidupan</strong> saya sangat baik.'},
+  {id:'w3',text:'Saya merasa <strong>puas</strong> dengan kehidupan saya.'},
+  {id:'w4',text:'Sejauh ini, saya telah mendapatkan hal-hal <strong>penting</strong> yang saya inginkan dalam hidup.'},
+  {id:'w5',text:'Jika bisa menjalani hidup dari awal, saya hampir <strong>tidak akan mengubah</strong> apa pun.'},
+];
+const WS=[{v:1,l:'Sangat Tidak Setuju'},{v:2,l:'Tidak Setuju'},{v:3,l:'Sedikit Tidak Setuju'},{v:4,l:'Netral'},{v:5,l:'Sedikit Setuju'},{v:6,l:'Setuju'},{v:7,l:'Sangat Setuju'}];
+const FI=[
+  {id:'f1',text:'Saya menjalani hidup yang <strong>bermakna dan memiliki tujuan</strong> yang jelas.'},
+  {id:'f2',text:'Hubungan sosial saya terasa <strong>suportif dan memuaskan</strong>.'},
+  {id:'f3',text:'Saya merasa <strong>terlibat dan antusias</strong> dalam aktivitas sehari-hari saya.'},
+  {id:'f4',text:'Saya secara aktif <strong>berkontribusi pada kebahagiaan</strong> dan kesejahteraan orang lain.'},
+  {id:'f5',text:'Saya merasa <strong>kompeten dan mampu</strong> dalam hal-hal yang penting bagi saya.'},
+  {id:'f6',text:'Saya adalah orang yang <strong>baik</strong> dan menjalani kehidupan yang bermartabat.'},
+  {id:'f7',text:'Saya memiliki sikap <strong>optimis</strong> terhadap masa depan saya.'},
+  {id:'f8',text:'<strong>Orang-orang di sekitar saya</strong> menghargai dan menghormati saya.'},
+];
+const SECS=[
+  {key:'spane',title:'Pengalaman Afektif',desc:'SPANE',items:SI,scale:SS},
+  {key:'swls',title:'Kepuasan Hidup',desc:'SWLS',items:WI,scale:WS},
+  {key:'fs',title:'Flourishing',desc:'FS',items:FI,scale:WS},
+];
+
+// ── LYRA MESSAGES ─────────────────────────────────────
+const LYRA={
+  rendah:{
+    theme:'Cahaya Itu Masih Ada',ava:'🌱',
+    intro:'Salam hangat untukmu di hari yang penuh keberkahan ini 🌙',
+    ps:[
+      'Saya Lyra, dan saya ingin menyampaikan terima kasih karena kamu sudah mau meluangkan waktu untuk mengenal dirimu lebih dalam melalui refleksi ini. Itu sendiri sudah merupakan langkah yang berani dan penuh kesadaran.',
+      'Hasil refleksimu menunjukkan bahwa saat ini mungkin ada beban yang sedang kamu pikul, atau perasaan yang belum sepenuhnya terang. Dan itu sepenuhnya manusiawi. Dalam ilmu astronomi, bahkan bintang pun melewati fase gelap sebelum akhirnya menyala. Kamu sedang dalam proses itu, dan prosesnya nyata.',
+      'Idul Fitri bukan hanya milik mereka yang merasa sempurna. Ia hadir untuk semua, termasuk kamu yang sedang berjuang. Fitri berarti kembali ke keadaan asal yang bersih, dan perjalanan menuju ke sana tidak harus selesai dalam satu malam.',
+    ],
+    q:'"Tidak ada cahaya yang tiba tanpa menempuh perjalanan. Sejauh apapun jaraknya, cahaya itu tetap sampai."',
+    cs:[
+      'Di momen Idul Fitri ini, semoga hatimu menemukan ruang untuk bernapas dan beristirahat. Maafkan dirimu atas hal-hal yang tidak sempat terselesaikan. Rawat dirimu dengan lembut, karena kamu layak mendapatkan kebaikan yang sama yang kamu berikan kepada orang lain.',
+      'Seperti bintang yang cahayanya tetap memancar meski langit sedang mendung, semoga kebaikan dalam dirimu terus bersinar. Semoga hari-hari ke depan membawa lebih banyak cahaya dan ketenangan untukmu. 🌿',
+    ],
+  },
+  sedang:{
+    theme:'Sedang Bertumbuh',ava:'🌤',
+    intro:'Salam hangat untukmu di hari yang penuh keberkahan ini 🌙',
+    ps:[
+      'Saya Lyra, dan saya senang kamu sudah meluangkan waktu untuk refleksi diri hari ini. Kesediaanmu untuk mengenal kondisi batinmu sendiri adalah tanda kepedulian yang nyata terhadap dirimu sendiri.',
+      'Hasil refleksimu menunjukkan bahwa kamu sedang berada dalam kondisi yang cukup baik. Ada hal-hal yang sudah berjalan dengan baik dalam hidupmu, sekaligus masih ada ruang untuk bertumbuh lebih jauh. Dalam dunia astronomi, kondisi ini seperti bintang yang sedang stabil di fase deret utamanya, bersinar konsisten dan penuh potensi.',
+      'Ramadhan yang baru saja kamu lalui tentu membawa banyak pelajaran. Ada hari-hari yang terasa ringan, ada pula yang berat. Semuanya membentuk dirimu menjadi versi yang lebih matang hari ini.',
+    ],
+    q:'"Bintang yang paling konsisten bersinar bukan yang paling besar, melainkan yang paling setia pada prosesnya."',
+    cs:[
+      'Di momen Idul Fitri ini, rayakan setiap langkah kecil yang sudah kamu tempuh. Kamu tidak harus menunggu sempurna untuk merasa layak bersyukur. Teruslah merawat dirimu dan orang-orang di sekitarmu.',
+      'Seperti orbit yang terus bergerak tanpa henti, semoga perjalananmu pun terus melangkah ke arah yang lebih baik. Selamat merayakan Idul Fitri dengan hati yang penuh syukur. 🌼',
+    ],
+  },
+  tinggi:{
+    theme:'Bersinar dengan Tulus',ava:'🌟',
+    intro:'Salam hangat untukmu di hari yang penuh keberkahan ini 🌙',
+    ps:[
+      'Saya Lyra, dan saya ingin menyampaikan rasa syukur karena kamu sudah meluangkan waktu untuk refleksi diri hari ini. Kesadaranmu untuk terus mengenal dan merawat kondisi batinmu adalah sesuatu yang sungguh berarti.',
+      'Hasil refleksimu menunjukkan bahwa kondisi kesejahteraanmu saat ini berada di tempat yang baik. Kamu tampak memiliki keseimbangan yang sehat antara perasaan positif, kepuasan hidup, dan makna dalam keseharian. Dalam astronomi, kondisi seperti ini seperti bintang yang sedang berada di puncak kestabilannya, hangat, konsisten, dan menjadi sumber cahaya bagi sekitarnya.',
+      'Ramadhan yang baru saja berlalu tentu turut mewarnai perjalanan batinmu. Semoga semua ikhtiar selama bulan yang mulia itu menjadi bagian dari cahaya yang kamu rasakan hingga hari ini.',
+    ],
+    q:'"Cahaya yang paling bermakna bukan yang paling menyilaukan, melainkan yang cukup hangat untuk membuat orang merasa nyaman di dekatnya."',
+    cs:[
+      'Di momen Idul Fitri ini, semoga rasa syukur semakin mengakar dalam dirimu. Kondisi batin yang baik bukan titik akhir, melainkan fondasi untuk terus berbuat baik dan hadir penuh bagi diri sendiri maupun orang-orang tersayang.',
+      'Seperti bintang yang cahayanya menjangkau jauh melampaui dirinya sendiri, semoga kebaikan yang kamu miliki terus memancar dan menyentuh orang-orang di sekitarmu. Selamat merayakan kemenangan ini dengan hati yang lapang dan penuh kasih. 💛',
+    ],
+  },
+};
+
+const AFF={
+  rendah:['Ramadhan telah mengajarkan kita untuk bersabar, dan Idul Fitri mengingatkan bahwa setiap awal baru membawa harapan. Hari ini, izinkan dirimu untuk beristirahat sejenak dan memaafkan diri sendiri, karena perjalanan menuju kebaikan tidak harus sempurna untuk tetap berharga.','Momen kemenangan ini adalah milikmu juga, meskipun perasaanmu belum sepenuhnya ringan. Hati yang jujur pada dirinya sendiri adalah awal dari pemulihan yang sesungguhnya.'],
+  sedang:['Kamu sedang berada di jalur yang baik. Seperti bulan sabit yang terus tumbuh menjadi purnama, kesejahteraan jiwamu pun sedang berkembang. Teruslah merawat dirimu dengan hal-hal yang bermakna.','Perjalananmu hingga ke titik ini patut diapresiasi. Idul Fitri bukan hanya tentang kemenangan besar, tetapi juga tentang menghargai setiap proses kecil yang membentukmu.'],
+  tinggi:['Alhamdulillah, jiwamu sedang berada di tempat yang indah. Kesejahteraan yang kamu miliki adalah amanah yang layak untuk dijaga dan dibagikan. Semoga energi positifmu menjadi cahaya bagi orang-orang di sekitarmu.','Kamu adalah bukti nyata bahwa keseimbangan batin bisa dicapai. Rayakan momen ini dengan penuh syukur, dan teruslah menjadi sumber kebaikan bagi dirimu dan sesama.'],
+};
+
+// ── STATE ──────────────────────────────────────────────
+let ST={phase:'intro',si:0,qi:0,ans:{}};
+let LS=null;
+
+function totalQ(){return SECS.reduce((a,s)=>a+s.items.length,0);}
+function gIdx(){let i=0;for(let x=0;x<ST.si;x++)i+=SECS[x].items.length;return i+ST.qi;}
+function score(){
+  let sp=0,sn=0;
+  SI.forEach(it=>{const v=ST.ans[it.id]||3;it.r?sn+=v:sp+=v;});
+  let sw=0;WI.forEach(it=>{sw+=(ST.ans[it.id]||4);});
+  let fs=0;FI.forEach(it=>{fs+=(ST.ans[it.id]||4);});
+  const sB=sp-sn;
+  const sN=(sB+24)/48*100,wN=(sw-5)/30*100,fN=(fs-8)/48*100;
+  return{sp,sn,sB,sw,fs,sN,wN,fN,ov:(sN+wN+fN)/3};
+}
+function lv(o){return o<40?'rendah':o<68?'sedang':'tinggi';}
+
+// ── RENDER ─────────────────────────────────────────────
+function render(){
+  const c=document.getElementById('card');
+  c.className='card animate-in';void c.offsetWidth;
+  if(ST.phase==='intro')rIntro(c);
+  else if(ST.phase==='q')rQ(c);
+  else rResult(c);
+}
+
+function rIntro(c){
+  c.innerHTML=`
+  <div class="intro-section">
+    <span class="intro-icon">🌙</span>
+    <h2 class="intro-title">Asesmen Kesejahteraan Diri</h2>
+    <p class="intro-sub">Sebuah ruang refleksi diri di momen yang penuh keberkahan</p>
+    <div class="intro-probing">✦&nbsp; Sebelum merayakan kebahagiaan Idul Fitri, luangkan waktu sejenak untuk memahami perasaan dan kesejahteraan dirimu setelah menjalani Ramadhan. Seberapa baik kondisi jiwa dan batinmu saat ini? Mari kita temukan bersama.</div>
+    <p class="intro-meta"><strong>25 pertanyaan</strong> &nbsp;·&nbsp; Estimasi <strong>5&ndash;8 menit</strong><br><em>Tidak ada jawaban benar atau salah. Jawablah dengan jujur.</em></p>
+    <button class="btn-start" onclick="go('start')">Mulai Refleksi ✦</button>
+  </div>`;
+}
+
+function rQ(c){
+  const sec=SECS[ST.si],item=sec.items[ST.qi];
+  const tot=totalQ(),cur=gIdx()+1,pct=Math.round((cur-1)/tot*100);
+  const sel=ST.ans[item.id];
+  const first=(ST.si===0&&ST.qi===0);
+  const last=(ST.si===SECS.length-1&&ST.qi===sec.items.length-1);
+  c.innerHTML=`
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Pertanyaan ${cur} dari ${tot}</span><span>${pct}%</span></div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+  </div>
+  <div class="section-badge">✦ ${sec.desc} &middot; ${sec.title}</div>
+  <div class="q-num">Pertanyaan ${ST.qi+1} / ${sec.items.length}</div>
+  <div class="q-text">${item.text}</div>
+  <div class="options-wrap">
+    ${sec.scale.map(o=>`
+    <button class="opt-btn${sel===o.v?' selected':''}" onclick="pick('${item.id}',${o.v})">
+      <span class="opt-dot"></span>
+      <span class="opt-label">${o.l}</span>
+      <span class="opt-val">${o.v}</span>
+    </button>`).join('')}
+  </div>
+  <div class="nav-wrap">
+    ${!first?`<button class="btn-back" onclick="go('back')">&#8592; Kembali</button>`:''}
+    <button class="btn-next"${!sel?' disabled':''} onclick="go('next')">${last?'Lihat Hasil ✦':'Lanjut &#8594;'}</button>
+  </div>`;
+}
+
+function rResult(c){
+  const sc=score();LS=sc;
+  const level=lv(sc.ov);
+  const ll={rendah:'🌱 Perlu Perhatian',sedang:'🌤 Berkembang',tinggi:'🌟 Sejahtera'}[level];
+  const aff=AFF[level][Math.floor(Math.random()*2)];
+  const ly=LYRA[level];
+  const stars=Array.from({length:18},()=>{
+    const x=Math.random()*100,y=Math.random()*100,d=Math.random()*3,s=Math.random()>.7?3:2;
+    return `<div class="lyra-star" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:${d}s"></div>`;
+  }).join('');
+  c.innerHTML=`
+  <div class="result-section">
+    <h2 class="result-title">Hasil Asesmen Well-Being</h2>
+    <p class="result-sub">Gambaran kesejahteraan jiwamu saat ini</p>
+    <div class="scores-grid">
+      <div class="sc"><div class="sc-label">SPANE-B</div><div class="sc-val">${sc.sB}</div><div class="sc-max">&minus;24 s/d 24</div></div>
+      <div class="sc"><div class="sc-label">SWLS</div><div class="sc-val">${sc.sw}</div><div class="sc-max">5 s/d 35</div></div>
+      <div class="sc"><div class="sc-label">FS</div><div class="sc-val">${sc.fs}</div><div class="sc-max">8 s/d 56</div></div>
+    </div>
+    <span class="level-badge lv-${level}">${ll}</span>
+    <div class="affirm-box">
+      <div class="affirm-lbl">✦ Refleksi untuk Dirimu</div>
+      <div class="affirm-text">${aff}</div>
+    </div>
+    <div class="lyra-box">
+      <div class="lyra-stars">${stars}</div>
+      <div class="lyra-hdr">
+        <div class="lyra-ava">${ly.ava}</div>
+        <div>
+          <div class="lyra-name-lbl">Lyra</div>
+          <div class="lyra-theme-lbl">${ly.theme}</div>
+        </div>
+      </div>
+      <div class="lyra-body">
+        <span class="lyra-intro">${ly.intro}</span>
+        ${ly.ps.map(p=>`<p>${p}</p>`).join('')}
+        <div class="lyra-quote">${ly.q}</div>
+        ${ly.cs.map(p=>`<p>${p}</p>`).join('')}
+      </div>
+      <div class="lyra-footer">
+        <span class="lyra-greet">🌙 Selamat Hari Raya Idul Fitri 1447 H</span>
+        <span class="lyra-sub">Minal aidin wal faizin, mohon maaf lahir dan batin.<br>Semoga Idul Fitri ini membawa kedamaian untuk kita semua.</span>
+        <span class="lyra-sub" style="margin-top:10px;display:block;font-style:italic;color:rgba(255,255,255,0.5);">Saya, Lyra, juga turut memohon maaf atas segala kekurangan dan keterbatasan dalam menemanimu hari ini. Seperti bintang yang tidak selalu tampak sempurna dari Bumi, saya pun masih terus belajar untuk hadir dengan lebih baik. Semoga apa yang tersaji di sini tetap membawa manfaat. ✨</span>
+        <div class="lyra-emoji">🌙 ⭐ 🕌 ✨ 🌙</div>
+      </div>
+    </div>
+    <div class="divider">✦</div>
+    <div class="dl-section">
+      <div class="dl-title">📥 Unduh Hasil Asesmen</div>
+      <div class="dl-grid">
+        <button class="btn-dl btn-dl-pdf" onclick="dlPDF()">
+          <span class="btn-dl-ico">📄</span>
+          <span><span class="btn-dl-lbl">Laporan PDF</span><span class="btn-dl-sub">Laporan lengkap dari Lyra ✨</span></span>
+        </button>
+        <button class="btn-dl btn-dl-xls" onclick="dlXLS()">
+          <span class="btn-dl-ico">📊</span>
+          <span><span class="btn-dl-lbl">Data Excel</span><span class="btn-dl-sub">Untuk analisis lebih lanjut</span></span>
+        </button>
+      </div>
+    </div>
+    <button class="btn-restart" onclick="go('restart')">🔄 Ulangi Asesmen</button>
+  </div>`;
+}
+
+// ── NAVIGATION ─────────────────────────────────────────
+function go(act){
+  if(act==='start'){ST.phase='q';ST.si=0;ST.qi=0;}
+  else if(act==='next'){
+    const sec=SECS[ST.si];
+    if(ST.qi<sec.items.length-1)ST.qi++;
+    else if(ST.si<SECS.length-1){ST.si++;ST.qi=0;}
+    else ST.phase='result';
+  }
+  else if(act==='back'){
+    if(ST.qi>0)ST.qi--;
+    else if(ST.si>0){ST.si--;ST.qi=SECS[ST.si].items.length-1;}
+  }
+  else if(act==='restart'){ST={phase:'intro',si:0,qi:0,ans:{}};LS=null;}
+  render();window.scrollTo({top:0,behavior:'smooth'});
+}
+function pick(id,v){ST.ans[id]=v;render();}
+function showL(m){document.getElementById('ltxt').textContent=m;document.getElementById('lov').classList.add('active');}
+function hideL(){document.getElementById('lov').classList.remove('active');}
+
+// ── PDF ────────────────────────────────────────────────
+async function dlPDF(){
+  if(!LS)return;
+  showL('Lyra sedang mencetak laporan... 🌟');
+  await new Promise(r=>setTimeout(r,350));
+  try{
+    const{jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const W=210,M=15; // margin
+    const IW=W-M*2;   // inner width
+    const level=lv(LS.ov);
+    const lTxt={rendah:'Perlu Perhatian',sedang:'Berkembang',tinggi:'Sejahtera'}[level];
+    const lEmj={rendah:'[!]',sedang:'[~]',tinggi:'[*]'}[level];
+    const lBG={rendah:[255,243,205],sedang:[209,236,241],tinggi:[232,245,238]}[level];
+    const lFG={rendah:[133,100,4],sedang:[12,84,96],tinggi:[26,77,46]}[level];
+    const now=new Date();
+    const dateStr=now.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+    const ly=LYRA[level];
+
+    // ── helpers ──
+    const txt=(t,x,y,opt={})=>doc.text(t,x,y,opt);
+    const ln=(x1,y1,x2,y2,w=0.3)=>{doc.setLineWidth(w);doc.line(x1,y1,x2,y2);};
+    const rect=(x,y,w,h,fill,stroke)=>{
+      if(fill){doc.setFillColor(...fill);doc.rect(x,y,w,h,'F');}
+      if(stroke){doc.setDrawColor(...stroke);doc.setLineWidth(0.4);doc.rect(x,y,w,h,'S');}
+    };
+    const rRect=(x,y,w,h,r,fill,stroke)=>{
+      if(fill){doc.setFillColor(...fill);doc.roundedRect(x,y,w,h,r,r,'F');}
+      if(stroke){doc.setDrawColor(...stroke);doc.setLineWidth(0.4);doc.roundedRect(x,y,w,h,r,r,'S');}
+    };
+    const setFont=(size,style='normal',color=[30,46,30])=>{
+      doc.setFontSize(size);doc.setFont('helvetica',style);doc.setTextColor(...color);
+    };
+    const wrap=(t,x,y,maxW,size,style,color,lineH=5)=>{
+      setFont(size,style,color);
+      const lines=doc.splitTextToSize(t,maxW);
+      doc.text(lines,x,y);
+      return y+lines.length*lineH;
+    };
+
+    // ════════════════════════════════
+    // PAGE 1 — RINGKASAN SKOR
+    // ════════════════════════════════
+    // Header block
+    rect(0,0,W,46,[26,77,46]);
+    rect(0,46,W,2,[201,146,42]);
+    setFont(8,'bold',[240,201,106]);
+    txt('BISMILLAHIRRAHMANIRRAHIM',W/2,11,{align:'center'});
+    setFont(17,'bold',[255,255,255]);
+    txt('LAPORAN WELL-BEING',W/2,23,{align:'center'});
+    setFont(9,'normal',[176,224,195]);
+    txt('Asesmen Kesejahteraan Diri  |  Idul Fitri 1447 H',W/2,31,{align:'center'});
+    setFont(7.5,'normal',[240,201,106]);
+    txt('Tanggal: '+dateStr+'   |   Powered by Lyra',W/2,40,{align:'center'});
+
+    // Level badge
+    rRect(W/2-32,54,64,12,3,lBG);
+    rRect(W/2-32,54,64,12,3,null,lFG);
+    setFont(9,'bold',lFG);
+    txt(lTxt,W/2,62,{align:'center'});
+
+    // Section title: SKOR
+    let y=76;
+    setFont(8.5,'bold',[26,77,46]);
+    txt('RINGKASAN SKOR',M,y);
+    rect(M,y+1.5,18,0.7,[201,146,42]);
+    y+=8;
+
+    // Score cards (5 cards)
+    const cards=[
+      {l:'SPANE-P',v:LS.sp,r:'6-30',p:Math.round((LS.sp-6)/24*100)},
+      {l:'SPANE-N',v:LS.sn,r:'6-30',p:Math.round((LS.sn-6)/24*100)},
+      {l:'SPANE-B',v:LS.sB,r:'-24~24',p:Math.round(LS.sN)},
+      {l:'SWLS',v:LS.sw,r:'5-35',p:Math.round(LS.wN)},
+      {l:'FS',v:LS.fs,r:'8-56',p:Math.round(LS.fN)},
+    ];
+    const cW=(IW-4*2)/5,cH=26;
+    cards.forEach((c,i)=>{
+      const cx=M+i*(cW+2);
+      rRect(cx,y,cW,cH,2,[248,252,248]);
+      rRect(cx,y,cW,cH,2,null,[210,230,210]);
+      setFont(6.5,'bold',[107,138,114]);
+      txt(c.l,cx+cW/2,y+5.5,{align:'center'});
+      setFont(13,'bold',[26,77,46]);
+      txt(String(c.v),cx+cW/2,y+15,{align:'center'});
+      setFont(5.5,'normal',[130,160,130]);
+      txt(c.r,cx+cW/2,y+21,{align:'center'});
+    });
+    y+=cH+6;
+
+    // Overall box
+    rRect(M,y,IW,14,3,[26,77,46]);
+    setFont(8,'normal',[200,230,210]);
+    txt('Overall Well-Being Score',M+5,y+5.5);
+    setFont(11,'bold',[255,255,255]);
+    txt(Math.round(LS.ov)+' / 100',M+5,y+11.5);
+    setFont(9,'bold',[240,201,106]);
+    txt(lEmj+' '+lTxt,W-M-5,y+9,{align:'right'});
+    y+=14+8;
+
+    // Bar chart
+    setFont(8.5,'bold',[26,77,46]);
+    txt('VISUALISASI PERSENTASE',M,y);
+    rect(M,y+1.5,22,0.7,[201,146,42]);
+    y+=7;
+    const bars=[
+      {l:'SPANE Balance (Afektif)',p:LS.sN,c:[45,122,79]},
+      {l:'SWLS (Kepuasan Hidup)',p:LS.wN,c:[201,146,42]},
+      {l:'FS (Flourishing)',p:LS.fN,c:[26,77,46]},
+    ];
+    bars.forEach(b=>{
+      setFont(7.5,'normal',[61,90,69]);
+      txt(b.l,M,y+3);
+      rect(M,y+4.5,IW,4.5,[232,245,238]);
+      const bw=Math.max(1.5,b.p/100*IW);
+      rect(M,y+4.5,bw,4.5,b.c);
+      setFont(7,'bold',b.c);
+      txt(Math.round(b.p)+'%',W-M+1,y+8,{align:'right'});
+      y+=12;
+    });
+    y+=4;
+
+    // Interpretasi
+    setFont(8.5,'bold',[26,77,46]);
+    txt('INTERPRETASI',M,y);
+    rect(M,y+1.5,16,0.7,[201,146,42]);
+    y+=7;
+    const ints=[
+      {l:'SPANE-B',t:LS.sB<0?'Emosi negatif lebih dominan dari positif':LS.sB===0?'Seimbang antara emosi positif dan negatif':'Emosi positif lebih dominan'},
+      {l:'SWLS',t:LS.sw<=9?'Sangat tidak puas':LS.sw<=14?'Tidak puas':LS.sw<=19?'Sedikit tidak puas':LS.sw===20?'Netral':LS.sw<=25?'Sedikit puas':LS.sw<=30?'Puas':'Sangat puas dengan kehidupan'},
+      {l:'FS',t:LS.fs<=27?'Rendah — banyak ruang untuk berkembang':LS.fs<=40?'Sedang — sedang bertumbuh dengan baik':'Tinggi — kondisi psikososial sangat baik'},
+    ];
+    ints.forEach(it=>{
+      rRect(M,y,IW,10,2,[248,252,248]);
+      setFont(7.5,'bold',[26,77,46]);
+      txt(it.l+':',M+3,y+4);
+      setFont(7.5,'normal',[61,90,69]);
+      txt(it.t,M+3,y+8);
+      y+=12;
+    });
+
+    // Footer p1
+    rect(0,287,W,10,[245,248,245]);
+    setFont(6,'normal',[130,160,130]);
+    txt('Diener et al. (1985) SWLS  |  Diener et al. (2010) SPANE & FS  |  Halaman 1 dari 3',W/2,293,{align:'center'});
+
+    // ════════════════════════════════
+    // PAGE 2 — PESAN LYRA
+    // ════════════════════════════════
+    doc.addPage();
+
+    // Header
+    rect(0,0,W,18,[26,77,46]);
+    rect(0,18,W,1.5,[201,146,42]);
+    setFont(10,'bold',[240,201,106]);
+    txt('PESAN DARI LYRA',W/2,12,{align:'center'});
+
+    y=26;
+
+    // Theme badge
+    rRect(W/2-28,y,56,8,2,[45,100,65]);
+    setFont(6.5,'bold',[200,235,210]);
+    txt(ly.theme,W/2,y+5.5,{align:'center'});
+    y+=14;
+
+    // Intro line — strip emoji for PDF
+    const introClean=ly.intro.split('').filter(function(c){return c.charCodeAt(0)<128;}).join('').trim();
+    setFont(9,'bold',[26,77,46]);
+    txt(introClean,W/2,y,{align:'center'});
+    y+=8;
+
+    // Divider
+    doc.setDrawColor(150,190,160);doc.setLineWidth(0.3);
+    doc.line(M,y,W-M,y);
+    y+=6;
+
+    // Body: max 3 paragraphs (ps only, skip closing for space)
+    // Strip emoji from each paragraph
+    const cleanP=(t)=>t.split('').filter(function(c){return c.charCodeAt(0)<128;}).join('').replace(/  +/g,' ').trim();
+    const bodyPs=ly.ps.slice(0,3);
+    bodyPs.forEach((p,i)=>{
+      const clean=cleanP(p);
+      setFont(8,'normal',[40,65,48]);
+      const lines=doc.splitTextToSize(clean,IW);
+      const shown=lines.slice(0,3);
+      doc.text(shown,M,y);
+      y+=shown.length*5+4;
+    });
+    y+=2;
+
+    // Quote block
+    const qClean=cleanP(ly.q);
+    const qLines=doc.splitTextToSize(qClean,IW-10);
+    const qH=Math.min(qLines.length,3)*5+12;
+    rRect(M,y,IW,qH,2,[232,245,238]);
+    doc.setDrawColor(45,122,79);doc.setLineWidth(0.8);
+    doc.line(M,y,M,y+qH);
+    setFont(7.5,'italic',[40,90,55]);
+    doc.text(qLines.slice(0,3),M+5,y+7);
+    y+=qH+8;
+
+    // Closing paragraph (1 paragraph only)
+    const closingClean=cleanP(ly.cs[ly.cs.length-1]);
+    setFont(8,'normal',[40,65,48]);
+    const closingLines=doc.splitTextToSize(closingClean,IW);
+    doc.text(closingLines.slice(0,2),M,y);
+    y+=closingLines.slice(0,2).length*5+6;
+
+    // Greeting box — fixed at bottom, no emoji
+    const greetY=Math.max(y+4,230);
+    rRect(M,greetY,IW,50,3,[26,77,46]);
+    doc.setDrawColor(201,146,42);doc.setLineWidth(0.5);
+    doc.roundedRect(M,greetY,IW,50,3,3,'S');
+    // Gold top accent line inside box
+    doc.setFillColor(201,146,42);
+    doc.rect(M,greetY,IW,1.5,'F');
+    setFont(11,'bold',[240,201,106]);
+    txt('Selamat Hari Raya Idul Fitri 1447 H',W/2,greetY+12,{align:'center'});
+    doc.setDrawColor(150,190,150);doc.setLineWidth(0.2);
+    doc.line(M+20,greetY+15,W-M-20,greetY+15);
+    setFont(8,'normal',[200,230,210]);
+    txt('Minal aidin wal faizin, mohon maaf lahir dan batin.',W/2,greetY+22,{align:'center'});
+    txt('Semoga Idul Fitri ini membawa kedamaian untuk kita semua.',W/2,greetY+29,{align:'center'});
+    doc.setDrawColor(150,190,150);doc.setLineWidth(0.2);
+    doc.line(M+20,greetY+33,W-M-20,greetY+33);
+    setFont(6.5,'italic',[160,200,170]);
+    txt('Saya, Lyra, turut memohon maaf atas segala kekurangan.',W/2,greetY+40,{align:'center'});
+    txt('Semoga refleksi ini tetap membawa manfaat.',W/2,greetY+46,{align:'center'});
+
+    // Footer p2
+    rect(0,287,W,10,[245,248,245]);
+    setFont(6,'normal',[130,160,130]);
+    txt('Lyra  |  Idul Fitri 1447 H  |  Halaman 2 dari 3',W/2,293,{align:'center'});
+
+    // ════════════════════════════════
+    // PAGE 3 — DATA JAWABAN
+    // ════════════════════════════════
+    doc.addPage();
+    rect(0,0,W,18,[26,77,46]);
+    rect(0,18,W,1.5,[201,146,42]);
+    setFont(10,'bold',[240,201,106]);
+    txt('DATA JAWABAN LENGKAP',W/2,12,{align:'center'});
+
+    y=24;
+    const allItems=[
+      ...SI.map(it=>({sec:'SPANE',id:it.id,q:it.text.replace(/<[^>]+>/g,''),a:ST.ans[it.id]||'-',rev:it.r})),
+      ...WI.map(it=>({sec:'SWLS',id:it.id,q:it.text.replace(/<[^>]+>/g,''),a:ST.ans[it.id]||'-',rev:false})),
+      ...FI.map(it=>({sec:'FS',id:it.id,q:it.text.replace(/<[^>]+>/g,''),a:ST.ans[it.id]||'-',rev:false})),
+    ];
+    let lastSec='';
+    allItems.forEach((it,i)=>{
+      if(y>278){doc.addPage();y=16;}
+      if(it.sec!==lastSec){
+        if(lastSec)y+=2;
+        rRect(M,y,IW,7,1.5,[26,77,46]);
+        setFont(7,'bold',[240,201,106]);
+        txt(it.sec,W/2,y+5,{align:'center'});
+        y+=9;lastSec=it.sec;
+      }
+      const bg=i%2===0?[248,252,248]:[255,255,255];
+      rect(M,y,IW,8,bg);
+      doc.setDrawColor(220,235,220);doc.setLineWidth(0.2);
+      doc.rect(M,y,IW,8,'S');
+      setFont(7,'normal',[61,90,69]);
+      const short=it.q.length>68?it.q.slice(0,68)+'...':it.q;
+      txt(short,M+2,y+5.5);
+      setFont(7.5,'bold',it.a==='-'?[180,180,180]:[26,77,46]);
+      txt(String(it.a),W-M-2,y+5.5,{align:'right'});
+      y+=9;
+    });
+
+    // total pages footer
+    const np=doc.getNumberOfPages();
+    for(let p=1;p<=np;p++){
+      if(p===2)continue;
+      doc.setPage(p);
+      rect(0,287,W,10,[245,248,245]);
+      setFont(6,'normal',[130,160,130]);
+      txt('Diener et al. (1985) SWLS  |  Diener et al. (2010) SPANE & FS  |  Halaman '+p+' dari '+np,W/2,293,{align:'center'});
+    }
+
+    
+    // iOS Safari fallback
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    if(isIOS){
+      const pdfBlob = doc.output('blob');
+      const blobURL = URL.createObjectURL(pdfBlob);
+      window.open(blobURL, '_blank');
+    } else {
+      doc.save('lyra-wellbeing-idulfitri.pdf');
+    }
+
+  }catch(e){console.error(e);alert('Gagal membuat PDF. Silakan coba lagi.');}
+  hideL();
+}
+
+// ── EXCEL ──────────────────────────────────────────────
+function dlXLS(){
+  if(!LS)return;
+  showL('Lyra sedang menyiapkan data... 📊');
+  setTimeout(()=>{
+    try{
+      const wb=XLSX.utils.book_new();
+      const level=lv(LS.ov);
+      const lTxt={rendah:'Perlu Perhatian',sedang:'Berkembang',tinggi:'Sejahtera'}[level];
+      const now=new Date();
+      // Sheet 1
+      const s1=[
+        ['LAPORAN WELL-BEING - IDUL FITRI 1447 H'],
+        ['Generated by Lyra  |  '+now.toLocaleDateString('id-ID')],
+        [],
+        ['INSTRUMEN','SKOR','RENTANG','% NORMALISASI','KETERANGAN'],
+        ['SPANE-P',LS.sp,'6-30',Math.round((LS.sp-6)/24*100),'Perasaan positif 4 minggu terakhir'],
+        ['SPANE-N',LS.sn,'6-30',Math.round((LS.sn-6)/24*100),'Perasaan negatif 4 minggu terakhir'],
+        ['SPANE-B',LS.sB,'-24 s/d 24',Math.round(LS.sN),'SPANE-P dikurangi SPANE-N'],
+        ['SWLS',LS.sw,'5-35',Math.round(LS.wN),'Kepuasan hidup secara kognitif'],
+        ['FS',LS.fs,'8-56',Math.round(LS.fN),'Keberfungsian psikososial'],
+        [],
+        ['OVERALL SCORE',Math.round(LS.ov)+'%','','','Rata-rata dinormalisasi'],
+        ['TINGKAT WELL-BEING',lTxt],
+        [],
+        ['INTERPRETASI'],
+        ['SPANE-B',LS.sB<0?'Emosi negatif lebih dominan':LS.sB===0?'Seimbang':'Emosi positif lebih dominan'],
+        ['SWLS',LS.sw<=9?'Sangat tidak puas':LS.sw<=14?'Tidak puas':LS.sw<=19?'Sedikit tidak puas':LS.sw===20?'Netral':LS.sw<=25?'Sedikit puas':LS.sw<=30?'Puas':'Sangat puas'],
+        ['FS',LS.fs<=27?'Rendah':LS.fs<=40?'Sedang':'Tinggi'],
+        [],
+        ['REFERENSI'],
+        ['SWLS','Diener, E., Emmons, R. A., Larsen, R. J., & Griffin, S. (1985). Journal of Personality Assessment, 49(1), 71-75.'],
+        ['SPANE & FS','Diener, E., et al. (2010). Social Indicators Research, 97, 143-156.'],
+      ];
+      const ws1=XLSX.utils.aoa_to_sheet(s1);
+      ws1['!cols']=[{wch:30},{wch:12},{wch:14},{wch:16},{wch:55}];
+      XLSX.utils.book_append_sheet(wb,ws1,'Ringkasan');
+      // Sheet 2
+      const allI=[
+        ...SI.map((it,i)=>([i+1,'SPANE',it.id,it.text.replace(/<[^>]+>/g,''),it.r?'Negatif (reverse)':'Positif',ST.ans[it.id]||'',1,5,'1=Sangat Jarang ... 5=Sangat Sering'])),
+        ...WI.map((it,i)=>([i+1,'SWLS',it.id,it.text.replace(/<[^>]+>/g,''),'Positif',ST.ans[it.id]||'',1,7,'1=Sangat Tidak Setuju ... 7=Sangat Setuju'])),
+        ...FI.map((it,i)=>([i+1,'FS',it.id,it.text.replace(/<[^>]+>/g,''),'Positif',ST.ans[it.id]||'',1,7,'1=Sangat Tidak Setuju ... 7=Sangat Setuju'])),
+      ];
+      const ws2=XLSX.utils.aoa_to_sheet([['No','Instrumen','ID','Pertanyaan','Tipe','Jawaban','Min','Max','Skala'],...allI]);
+      ws2['!cols']=[{wch:5},{wch:10},{wch:7},{wch:55},{wch:18},{wch:9},{wch:6},{wch:6},{wch:36}];
+      XLSX.utils.book_append_sheet(wb,ws2,'Data Jawaban');
+      // Sheet 3
+      const s3=[
+        ['PANDUAN SKORING'],['Lyra  |  Idul Fitri 1447 H'],[],
+        ['SPANE'],['Ref','Diener et al. (2010). Social Indicators Research, 97, 143-156.'],
+        ['Item','12 (6 positif: s1-s6 | 6 negatif: s7-s12)'],['Skala','1=Sangat Jarang ... 5=Sangat Sering'],[],
+        ['Sub','Item','Rumus','Rentang'],
+        ['SPANE-P','s1-s6','Jumlahkan','6-30'],['SPANE-N','s7-s12','Jumlahkan','6-30'],['SPANE-B','semua','P minus N','-24 s/d 24'],[],
+        ['SWLS'],['Ref','Diener et al. (1985). Journal of Personality Assessment, 49(1), 71-75.'],
+        ['Item','5 (w1-w5)'],['Skala','1=Sangat Tidak Setuju ... 7=Sangat Setuju'],[],
+        ['Skor','Interpretasi'],['31-35','Sangat puas'],['26-30','Puas'],['21-25','Sedikit puas'],
+        ['20','Netral'],['15-19','Sedikit tidak puas'],['10-14','Tidak puas'],['5-9','Sangat tidak puas'],[],
+        ['FS'],['Ref','Diener et al. (2010). Social Indicators Research, 97, 143-156.'],
+        ['Item','8 (f1-f8)'],['Skala','1=Sangat Tidak Setuju ... 7=Sangat Setuju'],[],
+        ['Skor','Interpretasi'],['41-56','Tinggi'],['28-40','Sedang'],['8-27','Rendah'],[],
+        ['CATATAN'],['Overall','Rata-rata (SPANE+SWLS+FS) dinormalisasi ke 0-100'],
+        ['Tingkat','Rendah <40 | Sedang 40-67 | Tinggi >=68'],
+        ['Disclaimer','Informatif, bukan pengganti diagnosis klinis profesional'],
+      ];
+      const ws3=XLSX.utils.aoa_to_sheet(s3);
+      ws3['!cols']=[{wch:28},{wch:60},{wch:20},{wch:20}];
+      XLSX.utils.book_append_sheet(wb,ws3,'Panduan');
+      
+    // iOS Safari fallback for Excel
+    const isIOSxls = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    if(isIOSxls){
+      const wbout = XLSX.write(wb, {bookType:'xlsx', type:'array'});
+      const xlsBlob = new Blob([wbout], {type:'application/octet-stream'});
+      const xlsURL = URL.createObjectURL(xlsBlob);
+      window.open(xlsURL, '_blank');
+    } else {
+      XLSX.writeFile(wb,'lyra-wellbeing-data-idulfitri.xlsx');
+    }
+
+    }catch(e){console.error(e);alert('Gagal membuat Excel. Silakan coba lagi.');}
+    hideL();
+  },400);
+}
+
+render();
+</script>
+</body>
+</html>
